@@ -56,3 +56,29 @@ jobs:
           cache-dependency-path: agromarket-react/package-lock.json
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_API_URL: https://example.invalid/api # для проверки сборки адрес не важен
+  deploy:
+    # CD: только после зелёных тестов сервера и сборки React
+    needs: [test, frontend]
+    # только для push в main (то есть после merge); в Pull Request job будет "skipped"
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: production # два деплоя одновременно не пойдут
+    defaults:
+      run:
+        working-directory: agromarket-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # ref=SHA: Render развернёт ровно тот коммит, который только что прошёл тесты
+      - name: Запустить деплой на Render
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}&ref=${{ github.sha }}"
+      - name: Smoke-тест продакшена
+        run: node scripts/smoke.js
+        env:
+          API_URL: ${{ vars.API_URL }}
+          FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+          EXPECTED_VERSION: ${{ github.sha }}

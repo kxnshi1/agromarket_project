@@ -1,6 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import jwt from "jsonwebtoken";
 import { requireRole, requireAuth } from "../middleware/auth.js";
+import { errorHandler } from "../middleware/errorHandler.js";
 function mockRes() {
   const res = {};
   res.status = vi.fn(() => res);
@@ -65,5 +66,30 @@ describe("requireAuth unit", () => {
     requireAuth({ headers: { authorization: "Bearer fake" } }, res, next);
     expect(res.status).toHaveBeenCalledWith(401);
     expect(next).not.toHaveBeenCalled();
+  });
+});
+describe("errorHandler", () => {
+  // вернуть NODE_ENV после каждого теста
+  afterEach(() => vi.unstubAllEnvs());
+  const req = { method: "GET", originalUrl: "/x" };
+  it("в продакшене скрывает текст ошибки 500", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = mockRes();
+    const err = new Error("connect ECONNREFUSED 10.0.0.5:5432");
+    errorHandler(err, req, res, vi.fn());
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json.mock.calls[0][0].error).toBe("Внутренняя ошибка сервера");
+  });
+  it("ошибка со status = 400 даже в production отдаёт клиенту свой текст", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = mockRes();
+    const err = Object.assign(new Error("Неверный формат даты"), {
+      status: 400,
+    });
+    errorHandler(err, req, res, vi.fn());
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json.mock.calls[0][0].error).toBe("Неверный формат даты");
   });
 });

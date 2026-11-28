@@ -4,6 +4,31 @@ import { assertTestDatabase } from "../tests/assertTestDatabase.js";
 if (process.env.NODE_ENV === "test") assertTestDatabase();
 import { readFileSync } from "node:fs";
 import { pool } from "./pool.js";
+// --- Предохранитель: db:init УДАЛЯЕТ ВСЕ ТАБЛИЦЫ ---
+// Без вопросов разрешаем только локальную базу (база CI — тоже localhost).
+// Смотрим именно на ИМЯ ХОСТА, а не ищем «localhost» где попало в строке:
+// postgres://user:localhost@neon.tech/db — это НЕ локальная база
+function targetHost() {
+  if (process.env.DATABASE_URL) {
+    try {
+      return new URL(process.env.DATABASE_URL).hostname;
+    } catch {
+      return "";
+    }
+  }
+  return process.env.PGHOST || "";
+}
+const isLocal = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(
+  targetHost(),
+);
+if (!isLocal && !process.argv.includes("--force")) {
+  console.error(
+    "Отказ: db:init запущен НЕ на локальной базе — все данные будут удалены.",
+  );
+  console.error("Если база пустая и вы уверены: node db/seed.js --force");
+  process.exit(1);
+}
+
 const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
 const { products } = JSON.parse(
   readFileSync(new URL("../data/db.json", import.meta.url), "utf8"),

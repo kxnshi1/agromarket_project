@@ -234,3 +234,11 @@ Expected — ожидаемый результат теста, Received — фа
 [Описание ЛР7 и API](docs/LAB7.md). Архив не содержит node_modules, .env, .env.test или реальных токенов. Файлы .env.example, .env.test.example и публичный .env.development включены. В Postman пароль администратора задаётся локально.
 
 Документация инструментов: [Vitest coverage](https://vitest.dev/config/coverage), [fileParallelism](https://vitest.dev/config/fileparallelism), [setup-node](https://github.com/actions/setup-node), [PGlite Socket](https://github.com/electric-sql/pglite/tree/main/packages/pglite-socket).
+
+---
+
+# Лабораторная работа №9 — деплой в интернет
+
+Проект подготовлен к продакшену: сервер (Express) → Render, база → Neon, React → Vercel, CD в GitHub Actions
+(test → deploy → smoke). Что изменено в коде и как выложить — в [agromarket-server/README.md](agromarket-server/README.md)
+и в пошаговой инструкции [docs/LAB9.md](docs/LAB9.md). Логи локальных проверок: [docs/results/lab9](docs/results/lab9).

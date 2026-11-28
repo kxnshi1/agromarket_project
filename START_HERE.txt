@@ -1,14 +1,8 @@
-ЛАБОРАТОРНАЯ 8 — ПОЛНЫЙ ПРОЕКТ
+ЛАБОРАТОРНАЯ 9 — ДЕПЛОЙ (поверх проекта ЛР8)
 
-1. Распакуйте архив в НОВУЮ папку.
-2. Откройте README.md — там результаты и картинки.
-3. Для тестов создайте в pgAdmin базу agromarket_test.
-4. В agromarket-server: npm ci.
-5. Скопируйте .env.test.example в .env.test и укажите свой пароль PostgreSQL.
-6. Выполните npm test и npm run coverage.
-7. Для React: в agromarket-react выполните npm ci и npm run build.
-
-Локально при подготовке: 49 тестов PASS (PGlite/WASM через TCP), Lines 94.75%, сборка React PASS.
-Нативный PostgreSQL и GitHub Actions нужно прогнать следующим этапом.
-GitHub PR, review и защита main ещё НЕ выполнены.
-Не запускайте db:init для рабочей базы с нужными данными — эта команда стирает таблицы.
+1. Код уже готов: production-настройки сервера, миграции, smoke-тест, CD в .github/workflows/ci.yml,
+   vercel.json, категории, бонусы. Локально: 56 тестов PASS, сборка React PASS.
+2. Откройте docs/LAB9.md — там по шагам то, что можно сделать ТОЛЬКО вручную в облаке:
+   Neon, Render, Vercel, секреты GitHub, PR и ревью напарника.
+3. Ответы к ЛР9 — в agromarket-server/README.md (поля «…» заполните по своему развёртыванию).
+4. Не запускайте db:init на рабочей базе — он стирает таблицы (на облачной теперь нужен --force).
